@@ -32,3 +32,9 @@ The customer chooses a product and pickup quantity, or a reservation date, prefe
 ## Deploy
 
 Import the repository into Vercel. The checked-in configuration runs `npm run build` and publishes `dist/`. Other static hosts can publish the same directory. Deploy at the domain in the merchant configuration. Before launch, review the storefront on the merchant's phone and verify the WhatsApp recipient and wording with them.
+
+## Three-package sales demo
+
+After building, open `/samples/` on the same domain. The top controls select one of five Chandigarh prospects and one of three proposed setup packages. The URL remembers both selections (for example, `/samples/#mansar/signature`). Menu offers a price list and location. Enquiry adds individual item drafts. Signature adds a multi-item list and preferred date, plus table enquiries for the café. All drafts remain on the device. Names identify prospective outlets; food prices, photos and menus are illustrative.
+
+The generated `dist/samples/index.html` is self-contained and can also be presented offline. Edit `showroom/app.js` for package and outlet data and `showroom/site.css` for the three designs.

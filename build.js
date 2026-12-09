@@ -1,3 +1,4 @@
+import { buildShowroom } from './showroom/build.js';
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -48,6 +49,7 @@ export function render(c) {
     `<div class="menu-row" data-id="${it.id}"><span class="name">${escape(it.name)}</span><span class="price">${escape(it.price)}</span><span class="desc">${escape(it.desc)}</span></div>`).join('')}</div>`).join('');
   const fields = {
     ...Object.fromEntries(Object.entries(c).map(([key,v]) => [key,escape(v)])),
+    showroomLink:c.demo ? '<aside style="text-align:center;padding:.5rem;background:#29241e;color:white"><a href="./samples/">Explore three website packages</a></aside>' : '',
     demoNotice:c.demo ? '<small>Sample website · Demo enquiries only</small>' : '',
     head:head.join('\n'), hours:c.hours.map(h => '<span>'+escape(h)+'</span>').join(''), menu,
     story:c.story.map(p => '<p>'+escape(p)+'</p>').join('') + '<p class="sign">'+escape(c.signature)+'</p>',
@@ -62,6 +64,8 @@ export function render(c) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const html = render(JSON.parse(readFileSync(process.env.SITE_CONFIG || 'site.json','utf8')));
   mkdirSync('dist/vendor', {recursive:true});
+  mkdirSync('dist/samples', {recursive:true});
+  writeFileSync('dist/samples/index.html',buildShowroom());
   writeFileSync('dist/index.html',html);
   for (const file of ['app.js','site.css','room.js','enquiries.js']) copyFileSync('src/'+file,'dist/'+file);
   for (const [source,file] of [['build/three.min.js','three.min.js'],['examples/js/controls/OrbitControls.js','controls.js'],['LICENSE','LICENSE']]) {
