@@ -5,10 +5,18 @@ const outlets = {
   real: {name:'Real Bakery',area:'Sector 15C',line:'Something for the way home',items:[['Veg patty',45,'Savoury'],['Chocolate pastry',95,'Pastry'],['Sandwich loaf',70,'Bread'],['Butter cookies',110,'Biscuits']]},
   crumbs: {name:'Crumbs Chandigarh',area:'Sector 15B',line:'Desserts by preorder',items:[['Fudge brownie',110,'Brownie'],['Chocolate cake',750,'Cake'],['Brownie box',420,'Gift box'],['Vanilla sponge',620,'Cake']]}
 };
+const extras = {
+  golden:[['Cardamom bun',85,'Pastry'],['Orange tea cake',125,'Cake'],['Seeded loaf',105,'Bread'],['Cocoa biscuits',115,'Biscuits']],
+  'baker-smith':[['Coffee bento',430,'Bento cake'],['Strawberry jar',175,'Jar cake'],['Lemon cake',690,'Celebration cake'],['Caramel jar',180,'Jar cake']],
+  mansar:[['Flat white',170,'Coffee'],['Carrot cake',155,'Cake'],['Mushroom toast',195,'Kitchen'],['Cold brew',190,'Coffee']],
+  real:[['Paneer puff',65,'Savoury'],['Fruit pastry',90,'Pastry'],['Brown loaf',85,'Bread'],['Coconut biscuit',100,'Biscuits']],
+  crumbs:[['Walnut brownie',135,'Brownie'],['Caramel cake',790,'Cake'],['Mixed brownie box',470,'Gift box'],['Lemon sponge',650,'Cake']]
+};
+for (const [id,items] of Object.entries(extras)) outlets[id].items.push(...items);
 const tiers = {
-  menu:{name:'Menu',price:4500,features:['Branded mobile menu','Up to 10 items','Location and directions']},
-  enquiry:{name:'Enquiry',price:7500,features:['Photo-led mobile menu','Up to 20 items','Single-item WhatsApp enquiry','Location and directions']},
-  signature:{name:'Signature',price:12500,features:['Editorial storefront','Up to 40 items','Multi-item WhatsApp enquiry','Preferred date and fulfilment notes','Table enquiries for cafés','Location and directions']}
+  menu:{name:'Menu',price:4500,features:['Browse and filter up to 10 items','Explore two-item pairings','Print a counter menu','Location and directions']},
+  enquiry:{name:'Enquiry',price:7500,features:['Search up to 20 items','Configure a single-item request','Calculate an indicative total','Review a WhatsApp enquiry']},
+  signature:{name:'Signature',price:12500,features:['Curate from up to 40 items','Scale a gathering menu by group size','Edit a multi-item event brief','Save the brief as a text file','Table requests for cafés']}
 };
 const currency = value => '₹' + value.toLocaleString('en-IN');
 const byId = id => document.getElementById(id);
@@ -38,48 +46,8 @@ function render(){
   document.body.dataset.tier=tierId;
   document.title=outlet.name+' · '+tiers[tierId].name+' sample';
   byId('packages').innerHTML=Object.entries(tiers).map(([id,t])=>`<a href="${path(outletId,id)}" ${id===tierId?'aria-current="page"':''}>${t.name} <b>${currency(t.price)}</b></a>`).join('');
-  const area=outlet.area+' · Chandigarh';
-  const map='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(outlet.name+' '+outlet.area+' Chandigarh');
-  const intro=tierId==='menu'?'The counter menu':tierId==='enquiry'?'Explore the menu':'Make a selection';
-  const mast=`<div class="mast"><span class="wordmark">${outlet.name}</span><span>${area}</span></div>`;
-  const actions=`<button data-action="browse" class="primary">${intro}</button>`+(tierId==='signature'&&outlet.cafe?' <button class="secondary" data-action="table">Ask about a table</button>':'');
-  const hero=`<header class="hero"><div class="hero-copy"><p class="eyebrow">${tierId==='menu'?'Neighbourhood menu':outlet.line}</p><h1>${outlet.name}</h1><p class="hero-note">${tierId==='menu'?outlet.line:tierId==='enquiry'?'Choose an item to preview a WhatsApp enquiry.':'Build a selection, then add the details for your enquiry.'}</p>${actions}</div><figure><img src="${photo}" alt="Illustrative bakery still life with a croissant, cake and chai"></figure></header>`;
-  const rows=outlet.items.map(([name,price,category],i)=>`<article class="item"><div><small>${category}</small><h3>${name}</h3></div><strong>${currency(price)}</strong>${tierId==='menu'?'':`<button class="item-action" data-i="${i}" aria-label="${tierId==='enquiry'?'Enquire about':'Add'} ${name}">${tierId==='enquiry'?'Enquire':'Add +'}</button>`}</article>`).join('');
-  byId('sample').innerHTML=`<div class="wrap">${mast}${hero}<section class="catalog" id="catalog" tabindex="-1"><div class="section-head"><div><p class="eyebrow">Sample selection</p><h2>${tierId==='menu'?'On the menu':tierId==='enquiry'?'At the counter':'The collection'}</h2></div>${tierId==='signature'?'<button class="primary" data-action="basket" id="basket">View list (0)</button>':''}</div><div class="items">${rows}</div><p id="notice" role="status"></p></section><div class="visit"><div><small>Find the outlet</small><h3>${area}</h3></div><a href="${map}" target="_blank" rel="noopener">Search in Maps</a></div></div>`;
+  cart.clear();
+  renderExperience();
+  window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',render);
-function basketLabel(){const count=[...cart.values()].reduce((a,b)=>a+b,0);byId('basket').textContent='View list ('+count+')';}
-function plus(i){cart.set(i,Math.min(99,(cart.get(i)||0)+1));basketLabel();}
-function showDraft(message){
-  showDialog('WhatsApp draft','<p>In the live site, the customer reviews and sends this message to the outlet. This sample keeps it here.</p><pre id="draft"></pre>');
-  byId('draft').textContent=message+'\nPlease confirm availability.';
-}
-function enquiry(kind,i){
-  const table=kind==='table', multi=kind==='basket';
-  if(multi&&!cart.size){showDialog('Your selection','<p>Add an item from the collection to start an enquiry.</p>');return;}
-  const fulfilment=outlet.delivery?'delivery':outletId==='crumbs'?'preorder':'pickup';
-  const lines=multi?[...cart].map(([j,q])=>`<li>${q} × ${outlet.items[j][0]} <button type="button" data-remove="${j}" aria-label="Remove ${outlet.items[j][0]}">Remove</button></li>`).join(''):'';
-  const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-  showDialog(table?'Table enquiry':multi?'Your selection':outlet.items[i][0],`<form id="details">${multi?'<ul class="basket">'+lines+'</ul>':''}${!multi&&!table?'<label>Quantity<input name="qty" type="number" min="1" max="99" value="1" required></label>':''}${multi||table?`<label>Preferred date<input type="date" name="date" min="${date}" required></label>`:''}${table?'<label>Preferred time<input type="time" name="time" required></label><label>Guests<input type="number" name="guests" min="1" max="30" value="2" required></label>':''}<label>Notes (optional)<textarea name="notes" maxlength="300"></textarea></label><button class="primary">Preview WhatsApp draft</button></form>`);
-  const form=byId('details');
-  form.onclick=e=>{if(e.target.dataset.remove!==undefined){cart.delete(Number(e.target.dataset.remove));basketLabel();enquiry('basket');}};
-  form.onsubmit=e=>{
-    e.preventDefault();const f=new FormData(form);
-    let msg='Hello '+outlet.name+'! ';
-    if(table) msg+=`May I reserve a table for ${f.get('guests')} on ${f.get('date')} at ${f.get('time')}?`;
-    else {const selection=multi?[...cart]:[[i,Number(f.get('qty'))]];
-      msg+='Could I enquire about '+fulfilment+'?\n'+selection.map(([j,q])=>q+' × '+outlet.items[j][0]).join('\n');
-      if(multi)msg+='\nPreferred date: '+f.get('date');
-    }
-    if(f.get('notes').trim())msg+='\n'+f.get('notes').trim();showDraft(msg);
-  };
-}
-byId('sample').onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.action==='browse'){byId('catalog').focus();byId('catalog').scrollIntoView();return;}
-  if(b.dataset.action){enquiry(b.dataset.action);return;}
-  const i=Number(b.dataset.i);
-  if(tierId==='enquiry')enquiry('single',i);
-  else {plus(i);byId('notice').textContent=outlet.items[i][0]+': '+cart.get(i)+' in your list.';}
-};
-render();

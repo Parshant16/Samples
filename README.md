@@ -35,6 +35,6 @@ Import the repository into Vercel. The checked-in configuration runs `npm run bu
 
 ## Three-package sales demo
 
-After building, open `/samples/` on the same domain. The top controls select one of five Chandigarh prospects and one of three proposed setup packages. The URL remembers both selections (for example, `/samples/#mansar/signature`). Menu offers a price list and location. Enquiry adds individual item drafts. Signature adds a multi-item list and preferred date, plus table enquiries for the café. All drafts remain on the device. Names identify prospective outlets; food prices, photos and menus are illustrative.
+After building, open `/samples/` on the same domain. The top controls select one of five Chandigarh prospects and one of three proposed setup packages. The URL remembers both selections (for example, `/samples/#mansar/signature`). Menu includes a filterable, printable counter card and a pairing explorer. Enquiry includes item search, a quantity estimate and a guided WhatsApp draft. Signature includes an occasion planner, scalable suggested quantities, an editable multi-item selection and a downloadable event brief. Cafés also have a table enquiry form. All drafts remain on the device. Names identify prospective outlets; food prices, photos and menus are illustrative.
 
 The generated `dist/samples/index.html` is self-contained and can also be presented offline. Edit `showroom/app.js` for package and outlet data and `showroom/site.css` for the three designs.

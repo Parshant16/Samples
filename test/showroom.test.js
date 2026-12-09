@@ -16,25 +16,50 @@ test('all outlet packages and sample enquiry flows work offline', async () => {
       for(const tier of ['menu','enquiry','signature']){
         await page.locator('#packages a[href$="/'+tier+'"]').click();
         await page.waitForFunction(([shop,t])=>document.body.dataset.tier===t && document.querySelector('h1').textContent===document.querySelector('#outlet option:checked').textContent && location.hash==='#'+shop+'/'+t,[id,tier]);
-        assert.equal(await page.locator('.item').count(),4);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-        assert.ok(await page.locator('.hero img').evaluate(img=>img.naturalWidth>0));
-        if(tier==='menu') continue;
-        await page.locator('.item-action').first().click();
-        if(tier==='signature'){
-          await page.locator('.item-action').nth(1).click();
-          await page.locator('#basket').click();
-          await page.locator('[data-remove="1"]').click();
-          await page.locator('[name=date]').fill('2099-12-31');
+        assert.ok(await page.locator('.chapter').count()>=4);
+        if(tier==='menu'){
+          await page.locator('[data-category]').nth(1).click();
+          assert.ok(await page.locator('.item:visible').count()<8);
+          const pair=await page.locator('#pair').innerText();
+          await page.locator('[data-do=pair]').click();
+          assert.notEqual(await page.locator('#pair').innerText(),pair);
+          await page.emulateMedia({media:'print'});
+          assert.equal(await page.locator('.item:visible').count(),8);
+          await page.emulateMedia({media:'screen'});
+          continue;
         }
-        await page.locator('#details button.primary').click();
-        assert.ok((await page.locator('#draft').innerText()).includes(await page.locator('.item h3').first().innerText()));
+        if(tier==='enquiry'){
+          const name=await page.locator('.product strong').last().innerText();
+          await page.locator('#search').fill(name);
+          assert.equal(await page.locator('.product').count(),1);
+          await page.locator('.product').click();
+          await page.locator('#qty').fill('3');
+          await page.locator('#timing').selectOption({index:1});
+          await page.locator('#single-date').fill('2099-12-31');
+          await page.locator('#single-form button').click();
+          assert.ok((await page.locator('#draft').innerText()).includes('3 × '+name));
+          assert.match(await page.locator('#draft').innerText(),/2099-12-31/);
+          await page.keyboard.press('Escape');
+          continue;
+        }
+        await page.locator('#guests').fill('9');
+        await page.locator('#bundle').selectOption({index:1});
+        await page.locator('[data-do=apply]').click();
+        assert.equal(await page.locator('.list-row').count(),3);
+        await page.locator('[data-add]').first().click();
+        await page.locator('[data-inc="0"]').click();
+        await page.locator('#event-date').fill('2099-12-31');
+        await page.locator('#review-event').click();
+        assert.match(await page.locator('#draft').innerText(),/9 guests/);
+        const download=page.waitForEvent('download');
+        await page.locator('#download').click();
+        assert.equal((await download).suggestedFilename(),id+'-event-brief.txt');
         await page.keyboard.press('Escape');
-        if(tier==='signature'&&id==='mansar'){
-          await page.locator('[data-action=table]').click();
-          await page.locator('[name=date]').fill('2099-12-31');
-          await page.locator('[name=time]').fill('17:30');
-          await page.locator('#details button.primary').click();
+        if(id==='mansar'){
+          await page.locator('#table-date').fill('2099-12-31');
+          await page.locator('#table-time').fill('17:30');
+          await page.locator('#table-form button').click();
           assert.match(await page.locator('#draft').innerText(),/table for 2/);
           await page.keyboard.press('Escape');
         }
