@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{head}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./site.css">
+</head>
+<body>
+<a class="skip" href="#menu">Skip to menu</a>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="#top">{{name}}</a>
+    <nav class="links" aria-label="Main">
+      <a href="#room">The room</a>
+      <a href="#menu">Menu</a>
+      <a href="#story">Our story</a>
+      <a href="#visit">Visit</a>
+      {{reserveLink}}
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="stage idle" id="room" aria-label="Interactive room">
+    <div class="stage-title">
+      <h1>{{headline}}</h1>
+      <p>{{tagline}}</p>
+      {{demoNotice}}
+    </div>
+    <div class="hint">Drag to look around. Tap a featured item to see it up close.</div>
+
+    <div class="info" id="info" hidden role="region" aria-live="polite" aria-labelledby="infoName">
+      <button class="close" id="infoClose" aria-label="Close details">&times;</button>
+      <h2 id="infoName"><span class="n"></span><span class="price"></span></h2>
+      <p class="d"></p>
+      <button class="btn" id="infoAction" type="button" style="margin-top:0.85rem">Order</button>
+    </div>
+
+    <div class="caption" id="caption" role="status"></div>
+
+    <div class="views" role="group" aria-label="Camera views">
+      <button data-view="overview" aria-pressed="true">Overview</button>
+      <button data-view="counter" aria-pressed="false">Counter</button>
+      <button data-view="seating" aria-pressed="false">Seating</button>
+      <button data-view="window" aria-pressed="false">Window</button>
+    </div>
+
+    <div class="stage-fallback" id="fallback">
+      <button class="btn" type="button" id="loadRoom" hidden>Explore the 3D room</button>
+      <span id="roomStatus" role="status"></span>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="hours-strip">{{hours}}</div>
+
+    <section class="menu" id="menu">
+      <h2>The menu</h2>
+      <p class="intro">{{menuIntro}}</p>
+      <div class="menu-grid" id="menuList">{{menu}}</div>
+    </section>
+
+    <section class="story" id="story"><h2>{{storyTitle}}</h2><div>{{story}}</div></section>
+
+    <section class="visit" id="visit">
+      <div class="visit-grid">
+        <div>
+          <h2>Find us</h2>
+          {{contact}}
+        </div>
+
+        {{reserve}}
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog class="modal" id="enquiry" aria-labelledby="modalTitle">
+  <button class="close2" type="button" aria-label="Close enquiry">×</button>
+  <h2 id="modalTitle"></h2><p id="modalSub"></p><form id="itemForm" method="dialog"></form>
+</dialog>
+
+<footer class="site">
+  <div class="wrap">
+    <span>&copy; {{name}} · {{location}}</span>
+    <span><a href="#menu">Menu</a> &middot; <a href="#visit">Visit</a> &middot; {{reserveLink}}</span>
+  </div>
+</footer>
+
+{{data}}
+<script type="module" src="./app.js"></script>
+</body>
+</html>

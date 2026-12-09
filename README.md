@@ -1,9 +1,34 @@
-# Kulhad & Co. sample café website (demo)
+# Chandigarh café and bakery website
 
-A single-page, interactive 3D demo of a café website: menu, table booking, product ordering, and a clickable 3D room.
+A configurable, statically built storefront based on the Kulhad & Co. sample. The desktop experience retains the original Three.js room. On small screens, with reduced motion, or with a browser data-saving preference, visitors choose whether to load it. The menu, story, hours and contact information are included in the HTML.
 
-This is a sample for presentation purposes. Names, prices, address and phone numbers are placeholders.
+## Run and verify
+
+Use Node.js 22 or later and npm. From the repository root:
+
+```sh
+npm ci
+npm test
+npm run build
+python3 -m http.server 8000 --directory dist
+```
+
+Open http://localhost:8000. With Google Chrome installed, run `npm run test:browser` for the mobile demo, desktop room and WhatsApp handoff tests. The suite starts a temporary local server and intercepts WhatsApp navigation.
+
+## Configure a merchant
+
+Edit `site.json`, or copy it and set `SITE_CONFIG` to the new file path when building. Rebuild after every change.
+
+- Set the name, headline, tagline, location, hours, story, signature and brand accent. Choose a dark accent with readable contrast against the cream background.
+- Set `type` to `CafeOrCoffeeShop` or `Bakery`. Set `reservations` to false for a pickup-only bakery.
+- Each menu entry has a unique ID, category (`group`), name, rupee price such as ₹95.50, and description (`desc`). Table entries use `kind: "table"` and a seat count. The illustrated room uses fixed furniture and props. Retain the sample IDs to associate products with those props. New IDs work directly from the menu without camera coordinates.
+- Replace the sample address and set the merchant's optional international phone (+country code), email and HTTPS map link. Blank contact fields are omitted.
+- Use the merchant's confirmed WhatsApp number, including country code and digits only. Set the public HTTPS site URL, verify prices, pickup service and hours with the merchant, then set `demo` to false. Live builds generate canonical metadata and local-business structured data. Demo builds indicate sample content, disable sending and request no indexing.
+
+## Customer enquiries
+
+The customer chooses a product and pickup quantity, or a reservation date, preferred local time and guest count. Continue to WhatsApp opens a prefilled draft addressed to the configured merchant. The customer sends it in WhatsApp and the merchant replies to confirm. The site has no order database, table inventory, payment processing or automatic acknowledgement.
 
 ## Deploy
-1. Upload this folder to a GitHub repository.
-2. Import the repository on Vercel and click Deploy. No build settings are needed; `index.html` is served at the root.
+
+Import the repository into Vercel. The checked-in configuration runs `npm run build` and publishes `dist/`. Other static hosts can publish the same directory. Deploy at the domain in the merchant configuration. Before launch, review the storefront on the merchant's phone and verify the WhatsApp recipient and wording with them.
