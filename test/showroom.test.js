@@ -4,18 +4,19 @@ import { chromium } from 'playwright-core';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-test('all outlet packages and sample enquiry flows work offline', async () => {
+test('all neutral packages and sample enquiry flows work offline', async () => {
   const browser = await chromium.launch({channel:'chrome'});
   try {
     const page = await browser.newPage({viewport:{width:360,height:800},offline:true});
     const errors=[];
     page.on('pageerror',err=>errors.push(err.message));
     await page.goto(pathToFileURL(resolve('dist/samples/index.html')).href);
-    for (const id of ['golden','baker-smith','mansar','real','crumbs']){
-      await page.locator('#outlet').selectOption(id);
-      for(const tier of ['menu','enquiry','signature']){
-        await page.locator('#packages a[href$="/'+tier+'"]').click();
-        await page.waitForFunction(([shop,t])=>document.body.dataset.tier===t && document.querySelector('h1').textContent===document.querySelector('#outlet option:checked').textContent && location.hash==='#'+shop+'/'+t,[id,tier]);
+    await page.goto(page.url()+'#old-shop/signature');
+    await page.waitForFunction(()=>location.hash==='#signature');
+    assert.equal(await page.locator('#outlet').count(),0);
+    for(const tier of ['menu','enquiry','signature']){
+        await page.locator('#packages a[href="#'+tier+'"]').click();
+        await page.waitForFunction(t=>document.body.dataset.tier===t && location.hash==='#'+t,tier);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         assert.ok(await page.locator('.chapter').count()>=4);
         if(tier==='menu'){
@@ -54,16 +55,14 @@ test('all outlet packages and sample enquiry flows work offline', async () => {
         assert.match(await page.locator('#draft').innerText(),/9 guests/);
         const download=page.waitForEvent('download');
         await page.locator('#download').click();
-        assert.equal((await download).suggestedFilename(),id+'-event-brief.txt');
+        assert.equal((await download).suggestedFilename(),'event-brief.txt');
         await page.keyboard.press('Escape');
-        if(id==='mansar'){
+
           await page.locator('#table-date').fill('2099-12-31');
           await page.locator('#table-time').fill('17:30');
           await page.locator('#table-form button').click();
           assert.match(await page.locator('#draft').innerText(),/table for 2/);
           await page.keyboard.press('Escape');
-        }
-      }
     }
     await page.locator('#compare').click();
     assert.equal(await page.locator('.comparison section').count(),3);
